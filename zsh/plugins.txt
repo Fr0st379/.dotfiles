@@ -1,0 +1,9 @@
+# plugins.txt — lista de plugins de antidote (el ORDEN importa)
+
+# Utilidad suelta de Oh My Zsh: pulsa Esc dos veces para añadir sudo al comando
+ohmyzsh/ohmyzsh path:plugins/sudo
+
+# Plugins que envuelven widgets de zsh: mantener este orden
+zsh-users/zsh-autosuggestions
+zsh-users/zsh-syntax-highlighting
+zsh-users/zsh-history-substring-search
