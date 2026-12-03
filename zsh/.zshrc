@@ -21,26 +21,94 @@ setopt NO_BEEP                 # sin pitidos
 setopt COMPLETE_IN_WORD        # completa también en mitad de una palabra
 setopt ALWAYS_TO_END           # tras completar, el cursor va al final
 
-# ── Plugins (antidote) ─────────────────────────────────────
+# ── Rutas y caché ──────────────────────────────────────────
 # Carpeta real de este fichero (resuelve el enlace simbólico de ~/.zshrc)
 DOTFILES_ZSH="${${(%):-%x}:A:h}"
+export ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
+mkdir -p "$ZSH_CACHE_DIR"
 
+# ── Completado ─────────────────────────────────────────────
+zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*'  # ignora mayúsculas; completa tras . _ -
+zstyle ':completion:*' menu no                      # el menú lo gestiona fzf-tab
+(( $+commands[dircolors] )) && eval "$(dircolors -b)"
+zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
+zstyle ':completion:*:descriptions' format '[%d]'   # cabeceras de grupo (las muestra fzf-tab)
+zstyle ':completion:*' use-cache yes
+zstyle ':completion:*' cache-path "$ZSH_CACHE_DIR/zcompcache"
+zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls -A --color=always $realpath'
+zstyle ':fzf-tab:*' switch-group '<' '>'            # < y > cambian de grupo
+
+# compinit con caché: regenera el volcado como mucho una vez al día;
+# el resto de arranques lo reutiliza (-C) y arranca más rápido.
+_dotfiles_compinit() {
+  autoload -Uz compinit
+  local dump="$ZSH_CACHE_DIR/zcompdump"
+  if [[ -n $dump(#qN.mh+24) ]]; then
+    compinit -d "$dump"
+  else
+    compinit -C -d "$dump"
+  fi
+}
+
+# ── fzf ────────────────────────────────────────────────────
+export FZF_DEFAULT_OPTS="--height=40% --layout=reverse --border --info=inline"
+
+# Atajos (Ctrl+R, Ctrl+T, Alt+C) y completado con **. fzf >= 0.48 lo trae
+# integrado (fzf --zsh); en versiones antiguas de apt se usan sus ficheros de ejemplo.
+_dotfiles_fzf() {
+  (( $+commands[fzf] )) || return 0
+  if fzf --zsh &>/dev/null; then
+    source <(fzf --zsh)
+  else
+    local f
+    for f in /usr/share/doc/fzf/examples/{key-bindings,completion}.zsh; do
+      [[ -r $f ]] && source $f
+    done
+  fi
+}
+
+# ── Plugins (antidote) ─────────────────────────────────────
 # Configuración de autosuggestions (debe ir ANTES de cargar el plugin)
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
 ZSH_AUTOSUGGEST_BUFFER_MAX_SIZE=40
 
-# Caché de zsh
-export ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
-mkdir -p "$ZSH_CACHE_DIR"
+_plugins_txt="$DOTFILES_ZSH/plugins.txt"
+_plugins_cache="$ZSH_CACHE_DIR/plugins.zsh"
+
+# Genera la caché de plugins con este orden fijo:
+#   1) completions que deben estar en el fpath ANTES de compinit
+#   2) compinit
+#   3) el resto de plugins (plugins.txt)
+_dotfiles_build_plugins() {
+  {
+    antidote bundle zsh-users/zsh-completions path:src kind:fpath
+    antidote bundle ohmyzsh/ohmyzsh path:plugins/extract kind:fpath
+    print -r -- '_dotfiles_compinit'
+    antidote bundle < "$_plugins_txt"
+  } >| "$_plugins_cache.tmp" && mv -f "$_plugins_cache.tmp" "$_plugins_cache" \
+    || rm -f "$_plugins_cache.tmp"
+}
 
 if [[ -r ~/.antidote/antidote.zsh ]]; then
   source ~/.antidote/antidote.zsh
-  zstyle ':antidote:bundle' file "$DOTFILES_ZSH/plugins.txt"
-  zstyle ':antidote:static' file "$ZSH_CACHE_DIR/plugins.zsh"
-  antidote load
+  # Regenera la caché si no existe o si has editado plugins.txt o este fichero
+  if [[ ! -s $_plugins_cache || $_plugins_txt -nt $_plugins_cache || $DOTFILES_ZSH/.zshrc -nt $_plugins_cache ]]; then
+    _dotfiles_build_plugins
+  fi
 else
   print -u2 "zshrc: antidote no está instalado en ~/.antidote"
 fi
+
+if [[ -s $_plugins_cache ]]; then
+  source "$_plugins_cache"
+else
+  _dotfiles_compinit    # sin antidote o sin red: al menos el completado básico
+fi
+unset _plugins_txt _plugins_cache
+
+# fzf se carga DESPUÉS de fzf-tab: así "**" + TAB sigue funcionando y el
+# TAB normal sigue siendo el de fzf-tab.
+_dotfiles_fzf
 
 # ── Teclas ─────────────────────────────────────────────────
 # Flecha arriba/abajo: buscar en el historial por lo que ya has escrito

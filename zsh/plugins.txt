@@ -1,7 +1,14 @@
 # plugins.txt — lista de plugins de antidote (el ORDEN importa)
+# Nota: zsh-completions, extract (sus completions) y compinit los gestiona
+# .zshrc, porque deben cargarse ANTES que los plugins de esta lista.
 
-# Utilidad suelta de Oh My Zsh: pulsa Esc dos veces para añadir sudo al comando
+# Menú de completado con fzf: después de compinit y antes de autosuggestions
+Aloxaf/fzf-tab
+
+# Utilidades sueltas de Oh My Zsh
 ohmyzsh/ohmyzsh path:plugins/sudo
+ohmyzsh/ohmyzsh path:plugins/extract
+ohmyzsh/ohmyzsh path:plugins/command-not-found
 
 # Plugins que envuelven widgets de zsh: mantener este orden
 zsh-users/zsh-autosuggestions
