@@ -1,0 +1,54 @@
+# starship.toml — prompt discreto, solo texto y símbolos simples (sin Nerd Fonts)
+"$schema" = 'https://starship.rs/config-schema.json'
+
+add_newline = false          # sin línea en blanco entre comandos (más compacto)
+
+# Solo se muestran los módulos de esta lista; el resto (versiones de Node,
+# Python, Docker...) queda oculto. Añade el que quieras ver.
+format = """
+${env_var.PROMPT_USERHOST}$directory$git_branch$git_status$cmd_duration$status$line_break$character"""
+
+# user@equipo: lo define el .zshrc solo si hay SSH o eres root
+[env_var.PROMPT_USERHOST]
+format = "[$env_value]($style) "
+style = "bold yellow"
+
+[directory]
+truncation_length = 3         # máximo 3 carpetas visibles
+truncate_to_repo = true       # dentro de un repo git, la ruta empieza en la raíz del repo
+style = "bold cyan"
+read_only = " [ro]"
+format = "[$path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+symbol = ""
+style = "bold purple"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "bold red"
+format = '([$all_status$ahead_behind]($style) )'
+conflicted = "=${count}"
+modified = "!${count}"
+staged = "+${count}"
+untracked = "?${count}"
+deleted = "x${count}"
+renamed = ">${count}"
+stashed = '\$${count}'
+ahead = "↑${count}"
+behind = "↓${count}"
+diverged = "↑${ahead_count}↓${behind_count}"
+
+[cmd_duration]
+min_time = 3000               # solo si el comando tardó más de 3 segundos
+style = "yellow"
+format = "[$duration]($style) "
+
+[status]
+disabled = false              # muestra el código de salida solo si es distinto de 0
+style = "bold red"
+format = "[$status]($style) "
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"   # si ❯ se ve como un cuadrado, cámbialo por ">"

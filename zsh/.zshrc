@@ -116,3 +116,24 @@ bindkey '^[[A' history-substring-search-up
 bindkey '^[[B' history-substring-search-down
 bindkey '^[OA' history-substring-search-up
 bindkey '^[OB' history-substring-search-down
+
+# ── Prompt (starship) ──────────────────────────────────────
+# user@equipo solo por SSH o como root (lo lee starship.toml)
+if [[ -n $SSH_CONNECTION || $EUID -eq 0 ]]; then
+  export PROMPT_USERHOST="${USER}@${HOST%%.*}"
+fi
+
+if (( $+commands[starship] )); then
+  export STARSHIP_CONFIG="${DOTFILES_ZSH:h}/config/starship.toml"
+  eval "$(starship init zsh)"
+else
+  # Prompt de respaldo mientras starship no esté instalado
+  PROMPT='%F{cyan}%~%f %(?.%F{green}.%F{red})>%f '
+fi
+
+# ── Alias y funciones ──────────────────────────────────────
+source "$DOTFILES_ZSH/aliases.zsh"
+source "$DOTFILES_ZSH/functions.zsh"
+
+# Ajustes propios de esta máquina (no se suben a git; ver .gitignore)
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
