@@ -67,6 +67,30 @@ _dotfiles_fzf() {
   fi
 }
 
+# ── Herramientas (se cargan ANTES de los plugins) ──────────
+# Completions que generan los plugins de docker y kubectl: deben estar en el
+# fpath antes de compinit
+fpath=("$ZSH_CACHE_DIR/completions" $fpath)
+
+# El plugin de docker usa is-at-least
+autoload -Uz is-at-least
+
+# El plugin de aws añade el perfil activo al prompt derecho; lo desactivamos
+SHOW_AWS_PROMPT=false
+
+# mise (versiones de Node y otros lenguajes). Va antes de los plugins para que
+# npm ya esté en el PATH cuando se decide si cargar el plugin de npm.
+if (( $+commands[mise] )); then
+  eval "$(mise activate zsh)"
+fi
+
+# Condiciones para plugins.txt (conditional:...): el plugin solo se carga si
+# existe el comando
+has-docker()  { (( $+commands[docker] )) }
+has-kubectl() { (( $+commands[kubectl] )) }
+has-aws()     { (( $+commands[aws] )) }
+has-npm()     { (( $+commands[npm] )) }
+
 # ── Plugins (antidote) ─────────────────────────────────────
 # Configuración de autosuggestions (debe ir ANTES de cargar el plugin)
 ZSH_AUTOSUGGEST_STRATEGY=(history completion)
@@ -137,3 +161,28 @@ source "$DOTFILES_ZSH/functions.zsh"
 
 # Ajustes propios de esta máquina (no se suben a git; ver .gitignore)
 [[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
+
+# ── Herramientas extra ─────────────────────────────────────
+# bat: en Debian/Ubuntu/Kali el binario se llama "batcat"
+if   (( $+commands[bat] ));    then BAT_CMD=bat
+elif (( $+commands[batcat] )); then BAT_CMD=batcat
+fi
+
+if [[ -n $BAT_CMD ]]; then
+  alias ccat="$BAT_CMD --paging=never"    # cat con colores
+  alias cless="$BAT_CMD"                  # less con colores
+  # man con colores (col viene en el paquete bsdextrautils)
+  if (( $+commands[col] )); then
+    export MANPAGER="sh -c 'col -bx | $BAT_CMD -l man -p'"
+    export MANROFFOPT="-c"
+  fi
+  # Ctrl+T de fzf con vista previa coloreada
+  export FZF_CTRL_T_OPTS="--preview '$BAT_CMD -n --color=always --line-range=:200 {}'"
+fi
+export FZF_ALT_C_OPTS="--preview 'ls -A --color=always {}'"
+
+# zoxide: "z carpeta" salta a carpetas visitadas; "zi" elige con fzf
+(( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
+
+# paclear: clear con animación de Pac-Man (Ctrl+L sigue limpiando sin animación)
+(( $+commands[paclear] )) && alias clear='paclear'

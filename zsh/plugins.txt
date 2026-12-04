@@ -10,6 +10,14 @@ ohmyzsh/ohmyzsh path:plugins/sudo
 ohmyzsh/ohmyzsh path:plugins/extract
 ohmyzsh/ohmyzsh path:plugins/command-not-found
 
+# Herramientas concretas: solo se cargan si el comando existe
+# (las funciones has-* se definen en el .zshrc antes de cargar esta lista)
+ohmyzsh/ohmyzsh path:plugins/docker conditional:has-docker
+ohmyzsh/ohmyzsh path:plugins/docker-compose conditional:has-docker
+ohmyzsh/ohmyzsh path:plugins/kubectl conditional:has-kubectl
+ohmyzsh/ohmyzsh path:plugins/aws conditional:has-aws
+ohmyzsh/ohmyzsh path:plugins/npm conditional:has-npm
+
 # Plugins que envuelven widgets de zsh: mantener este orden
 zsh-users/zsh-autosuggestions
 zsh-users/zsh-syntax-highlighting
