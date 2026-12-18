@@ -7,7 +7,7 @@ Pensada para **Ubuntu, Ubuntu Server, Debian y Kali** (x86_64 y aarch64). Probad
 
 ~~~sh
 sudo apt install -y git
-git clone https://github.com/TU_USUARIO/.dotfiles.git ~/.dotfiles   # o por SSH si tienes clave
+git clone https://github.com/Fr0st379/.dotfiles.git ~/.dotfiles
 ~/.dotfiles/install.sh
 ~~~
 
