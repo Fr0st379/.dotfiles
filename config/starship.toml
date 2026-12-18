@@ -6,11 +6,18 @@ add_newline = false          # sin línea en blanco entre comandos (más compact
 # Solo se muestran los módulos de esta lista; el resto (versiones de Node,
 # Python, Docker...) queda oculto. Añade el que quieras ver.
 format = """
-${env_var.PROMPT_USERHOST}$directory$git_branch$git_status$cmd_duration$status$line_break$character"""
+$username$hostname$directory$git_branch$git_status$cmd_duration$status$line_break$character"""
 
 # user@equipo: lo define el .zshrc solo si hay SSH o eres root
-[env_var.PROMPT_USERHOST]
-format = "[$env_value]($style) "
+[username]
+show_always = true
+format = "[$user]($style)"
+style_user = "bold yellow"
+style_root = "bold red"
+
+[hostname]
+ssh_only = false             # muestra el nombre de la máquina siempre, no solo por SSH
+format = "[@$hostname]($style) "
 style = "bold yellow"
 
 [directory]
